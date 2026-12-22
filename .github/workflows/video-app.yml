@@ -1,0 +1,44 @@
+name : Video App CI/CD Pipeline deploy to Aws through Github Actions
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: v1.14.9
+          terraform_wrapper: false
+
+      - name: Configure AWS Credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: github-actions-session
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Initialize Terraform
+        run: terraform init
+
+      - name: Plan Terraform
+        run: terraform plan
+
+
+      - name: Validate Terraform
+        run: terraform validate
+
+      - name:  Terraform fmt
+        run: terraform fmt -check=true -diff=true
+
+      - name: Apply Terraform
+        run: terraform apply -auto-approve
+      
