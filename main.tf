@@ -43,26 +43,22 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "video" {
 resource "aws_s3_bucket_policy" "video" {
   bucket = aws_s3_bucket.video.id
 
-  depends_on = [
-    aws_s3_bucket_public_access_block.video
-  ]
+  policy = jsonencode({
+    Version = "2012-10-17"
 
-  policy = jsonencode(
-    {
-      "Version" : "2012-10-17",
-      "Statement" : [
-        {
-          "Sid" : "AllowBackendUpload",
-          "Effect" : "Allow",
-          "Action" : [
-            "s3:GetObject",
-            "s3:PutObject"
-          ],
-          "Resource" : "arn:aws:s3:::marberx-video-infra/*"
-        }
-      ]
-    }
-  )
+    Statement = [
+      {
+        Sid       = "PublicReadWrite"
+        Effect    = "Allow"
+        Principal = "*"
+        Action = [
+          "s3:GetObject",
+          "s3:PutObject"
+        ]
+        Resource = "${aws_s3_bucket.video.arn}/*"
+      }
+    ]
+  })
 }
 
 # Clean up incomplete multipart uploads
