@@ -9,14 +9,15 @@ resource "aws_s3_bucket" "video" {
   }
 }
 
-# Block all public access
+# Allow public bucket policies for public object reads.
+# ACLs stay blocked because ownership is BucketOwnerEnforced.
 resource "aws_s3_bucket_public_access_block" "video" {
   bucket = aws_s3_bucket.video.id
 
   block_public_acls       = true
   ignore_public_acls      = true
-  block_public_policy     = true
-  restrict_public_buckets = true
+  block_public_policy     = false
+  restrict_public_buckets = false
 }
 
 # Disable ACLs
