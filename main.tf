@@ -47,8 +47,7 @@ resource "aws_s3_bucket_policy" "video" {
     aws_s3_bucket_public_access_block.video
   ]
 
-  policy = jsonencode(
-    {
+  policy = jsonencode({
     Version = "2012-10-17"
 
     Statement = [
@@ -64,8 +63,7 @@ resource "aws_s3_bucket_policy" "video" {
         Resource = "${aws_s3_bucket.video.arn}/*"
       }
     ]
-  }
-  )
+  })
 }
 
 # Clean up incomplete multipart uploads
